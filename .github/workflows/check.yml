@@ -1,0 +1,25 @@
+name: Check the proofs
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v7
+      # Installs Lean, downloads the compiled Mathlib and builds every file.
+      - uses: leanprover/lean-action@v1
+      # Fails if any listed theorem uses anything beyond Lean's three standard axioms.
+      - name: Check the axioms
+        shell: bash
+        run: |
+          set -o pipefail
+          lake env lean AxiomCheck.lean | tee axioms.txt
+          python3 check_axioms.py axioms.txt
